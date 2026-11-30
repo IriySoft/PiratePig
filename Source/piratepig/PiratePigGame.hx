@@ -22,6 +22,8 @@ import openfl.events.GameInputEvent;
 import openfl.ui.GameInput;
 import openfl.ui.GameInputDevice;
 import openfl.ui.GameInputControl;
+import openfl.media.SoundTransform;
+import openfl.media.SoundMixer;
 #end
 
 
@@ -32,7 +34,7 @@ class PiratePigGame extends Sprite {
 	private static var NUM_ROWS = 8;
 	
 	private static var tileImages = [ "images/game_bear.png", "images/game_bunny_02.png", "images/game_carrot.png", "images/game_lemon.png", "images/game_panda.png", "images/game_piratePig.png" ];
-	
+	private var isPaused:Bool = false;
 	private var Background:Sprite;
 	private var Cursor:Bitmap;
 	private var CursorHighlight:Bitmap;
@@ -125,7 +127,20 @@ class PiratePigGame extends Sprite {
 		
 	}
 	
-	//настриавет визуал: элементы на экране, шрифт и тд
+public function setPaused(v:Bool):Void {
+	isPaused = v;
+	mouseEnabled = !v;
+	mouseChildren = !v;
+	if (v) {
+		selectedTile = null;
+		cacheMouse = null;
+		Actuate.pauseAll();
+		SoundMixer.soundTransform = new SoundTransform(0);
+	} else {
+		Actuate.resumeAll();
+		SoundMixer.soundTransform = new SoundTransform(1);
+	}
+}
 	private function construct ():Void {
 		
 		Logo.smoothing = true;
@@ -677,9 +692,8 @@ class PiratePigGame extends Sprite {
 	//Удаляет и обрушает плитки, вызывая и дополняя механику findMatches с еще одной доп проверкой
 	//графически перериосвывает очки и обновляет ввод.
 	private function this_onEnterFrame (event:Event):Void {
-		
+		if (isPaused) return;
 		updateGamepadInput ();
-		
 		if (needToCheckMatches) {
 			
 			var matchedTiles = new Array <Tile> ();

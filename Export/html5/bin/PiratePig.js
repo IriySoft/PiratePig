@@ -913,7 +913,7 @@ ApplicationMain.main = function() {
 ApplicationMain.create = function(config) {
 	var app = new openfl_display_Application();
 	ManifestResources.init(config);
-	app.meta.h["build"] = "1";
+	app.meta.h["build"] = "2";
 	app.meta.h["company"] = "OpenFL";
 	app.meta.h["file"] = "PiratePig";
 	app.meta.h["name"] = "Pirate Pig";
@@ -1234,6 +1234,57 @@ openfl_display_IBitmapDrawable.__isInterface__ = true;
 openfl_display_IBitmapDrawable.prototype = {
 	__class__: openfl_display_IBitmapDrawable
 };
+var haxe_IMap = function() { };
+$hxClasses["haxe.IMap"] = haxe_IMap;
+haxe_IMap.__name__ = "haxe.IMap";
+haxe_IMap.__isInterface__ = true;
+haxe_IMap.prototype = {
+	__class__: haxe_IMap
+};
+var haxe_ds_StringMap = function() {
+	this.h = Object.create(null);
+};
+$hxClasses["haxe.ds.StringMap"] = haxe_ds_StringMap;
+haxe_ds_StringMap.__name__ = "haxe.ds.StringMap";
+haxe_ds_StringMap.__interfaces__ = [haxe_IMap];
+haxe_ds_StringMap.stringify = function(h) {
+	var s = "[";
+	var first = true;
+	for (var key in h) {
+		if (first) first = false; else s += ',';
+		s += key + ' => ' + Std.string(h[key]);
+	}
+	return s + "]";
+};
+haxe_ds_StringMap.prototype = {
+	exists: function(key) {
+		return Object.prototype.hasOwnProperty.call(this.h,key);
+	}
+	,get: function(key) {
+		return this.h[key];
+	}
+	,set: function(key,value) {
+		this.h[key] = value;
+	}
+	,remove: function(key) {
+		if(Object.prototype.hasOwnProperty.call(this.h,key)) {
+			delete(this.h[key]);
+			return true;
+		} else {
+			return false;
+		}
+	}
+	,keys: function() {
+		return new haxe_ds__$StringMap_StringMapKeyIterator(this.h);
+	}
+	,iterator: function() {
+		return new haxe_ds__$StringMap_StringMapValueIterator(this.h);
+	}
+	,keyValueIterator: function() {
+		return new haxe_ds__$StringMap_StringMapKeyValueIterator(this.h);
+	}
+	,__class__: haxe_ds_StringMap
+};
 var openfl_Vector = {};
 openfl_Vector.__properties__ = {set_length:"set_length",get_length:"get_length",set_fixed:"set_fixed",get_fixed:"get_fixed"};
 openfl_Vector.concat = function(this1,vec) {
@@ -1409,6 +1460,212 @@ openfl_Vector.get_length = function(this1) {
 };
 openfl_Vector.set_length = function(this1,value) {
 	return this1.set_length(value);
+};
+var openfl__$Vector_IVector = function() { };
+$hxClasses["openfl._Vector.IVector"] = openfl__$Vector_IVector;
+openfl__$Vector_IVector.__name__ = "openfl._Vector.IVector";
+openfl__$Vector_IVector.__isInterface__ = true;
+openfl__$Vector_IVector.prototype = {
+	__class__: openfl__$Vector_IVector
+	,__properties__: {set_length:"set_length",get_length:"get_length"}
+};
+var openfl__$Vector_ObjectVector = function(length,fixed,array,forceCopy) {
+	if(forceCopy == null) {
+		forceCopy = false;
+	}
+	if(fixed == null) {
+		fixed = false;
+	}
+	if(length == null) {
+		length = 0;
+	}
+	if(forceCopy) {
+		this.__array = [];
+		if(array != null) {
+			var _g = 0;
+			var _g1 = array.length;
+			while(_g < _g1) {
+				var i = _g++;
+				this.__array[i] = array[i];
+			}
+		}
+	} else {
+		if(array == null) {
+			array = [];
+		}
+		this.__array = array;
+	}
+	if(length > 0) {
+		this.set_length(length);
+	}
+	this.fixed = fixed;
+};
+$hxClasses["openfl._Vector.ObjectVector"] = openfl__$Vector_ObjectVector;
+openfl__$Vector_ObjectVector.__name__ = "openfl._Vector.ObjectVector";
+openfl__$Vector_ObjectVector.__interfaces__ = [openfl__$Vector_IVector];
+openfl__$Vector_ObjectVector.prototype = {
+	concat: function(a) {
+		if(a == null) {
+			return new openfl__$Vector_ObjectVector(0,false,this.__array.slice());
+		} else {
+			var other = a;
+			if(other.__array.length > 0) {
+				return new openfl__$Vector_ObjectVector(0,false,this.__array.concat(other.__array));
+			} else {
+				return new openfl__$Vector_ObjectVector(0,false,this.__array.slice());
+			}
+		}
+	}
+	,copy: function() {
+		return new openfl__$Vector_ObjectVector(0,this.fixed,this.__array.slice());
+	}
+	,filter: function(callback) {
+		var tmp = this.fixed;
+		var _g = [];
+		var _g1 = 0;
+		var _g2 = this.__array;
+		while(_g1 < _g2.length) {
+			var v = _g2[_g1];
+			++_g1;
+			if(callback(v)) {
+				_g.push(v);
+			}
+		}
+		return new openfl__$Vector_ObjectVector(0,tmp,_g);
+	}
+	,get: function(index) {
+		return this.__array[index];
+	}
+	,indexOf: function(x,from) {
+		if(from == null) {
+			from = 0;
+		}
+		var _g = from;
+		var _g1 = this.__array.length;
+		while(_g < _g1) {
+			var i = _g++;
+			if(this.__array[i] == x) {
+				return i;
+			}
+		}
+		return -1;
+	}
+	,insertAt: function(index,element) {
+		if(!this.fixed || index < this.__array.length) {
+			this.__array.splice(index,0,element);
+		}
+	}
+	,iterator: function() {
+		return new haxe_iterators_ArrayIterator(this.__array);
+	}
+	,join: function(sep) {
+		if(sep == null) {
+			sep = ",";
+		}
+		return this.__array.join(sep);
+	}
+	,lastIndexOf: function(x,from) {
+		var i = from == null || from >= this.__array.length ? this.__array.length - 1 : from;
+		while(i >= 0) {
+			if(this.__array[i] == x) {
+				return i;
+			}
+			--i;
+		}
+		return -1;
+	}
+	,pop: function() {
+		if(!this.fixed) {
+			return this.__array.pop();
+		} else {
+			return null;
+		}
+	}
+	,push: function(x) {
+		if(!this.fixed) {
+			return this.__array.push(x);
+		} else {
+			return this.__array.length;
+		}
+	}
+	,removeAt: function(index) {
+		if(!this.fixed || index < this.__array.length) {
+			return this.__array.splice(index,1)[0];
+		}
+		return null;
+	}
+	,reverse: function() {
+		this.__array.reverse();
+		return this;
+	}
+	,set: function(index,value) {
+		if(!this.fixed || index < this.__array.length) {
+			return this.__array[index] = value;
+		} else {
+			return value;
+		}
+	}
+	,shift: function() {
+		if(!this.fixed) {
+			return this.__array.shift();
+		} else {
+			return null;
+		}
+	}
+	,slice: function(startIndex,endIndex) {
+		if(startIndex == null) {
+			startIndex = 0;
+		}
+		if(endIndex == null) {
+			endIndex = 16777215;
+		}
+		return new openfl__$Vector_ObjectVector(0,false,this.__array.slice(startIndex,endIndex));
+	}
+	,sort: function(f) {
+		this.__array.sort(f);
+	}
+	,splice: function(pos,len) {
+		return new openfl__$Vector_ObjectVector(0,false,this.__array.splice(pos,len));
+	}
+	,toJSON: function() {
+		return this.__array;
+	}
+	,toString: function() {
+		if(this.__array != null) {
+			return this.__array.toString();
+		} else {
+			return null;
+		}
+	}
+	,unshift: function(x) {
+		if(!this.fixed) {
+			this.__array.unshift(x);
+		}
+	}
+	,get_length: function() {
+		return this.__array.length;
+	}
+	,set_length: function(value) {
+		if(!this.fixed) {
+			var currentLength = this.__array.length;
+			if(value < 0) {
+				value = 0;
+			}
+			if(value > currentLength) {
+				var _g = currentLength;
+				var _g1 = value;
+				while(_g < _g1) {
+					var i = _g++;
+					this.__array.push(null);
+				}
+			} else {
+				while(this.__array.length > value) this.__array.pop();
+			}
+		}
+		return this.__array.length;
+	}
+	,__class__: openfl__$Vector_ObjectVector
+	,__properties__: {set_length:"set_length",get_length:"get_length"}
 };
 var lime_utils_ObjectPool = function(create,clean,size) {
 	this.__pool = new haxe_ds_ObjectMap();
@@ -1619,13 +1876,6 @@ lime_utils_ObjectPool.prototype = {
 	}
 	,__class__: lime_utils_ObjectPool
 	,__properties__: {set_size:"set_size",get_size:"get_size"}
-};
-var haxe_IMap = function() { };
-$hxClasses["haxe.IMap"] = haxe_IMap;
-haxe_IMap.__name__ = "haxe.IMap";
-haxe_IMap.__isInterface__ = true;
-haxe_IMap.prototype = {
-	__class__: haxe_IMap
 };
 var haxe_ds_ObjectMap = function() {
 	this.h = { __keys__ : { }};
@@ -3468,9 +3718,11 @@ openfl_display_Sprite.prototype = $extend(openfl_display_DisplayObjectContainer.
 	,__properties__: $extend(openfl_display_DisplayObjectContainer.prototype.__properties__,{get_graphics:"get_graphics",set_buttonMode:"set_buttonMode",get_buttonMode:"get_buttonMode"})
 });
 var piratepig_PiratePig = function() {
+	this.isAdPaused = false;
 	this.lastTime = 0;
 	this.rewardedId = -1;
 	this.interstitialId = -1;
+	var _gthis = this;
 	openfl_display_Sprite.call(this);
 	this.initialize();
 	this.construct();
@@ -3483,16 +3735,21 @@ var piratepig_PiratePig = function() {
 	this.rewardedId = fakeAds.AddRewarded();
 	this.ads = fakeAds;
 	this.ads.set_on_inited(function(ok) {
-		haxe_Log.trace("on_inited: " + (ok == null ? "null" : "" + ok),{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 39, className : "piratepig.PiratePig", methodName : "new"});
+		haxe_Log.trace("on_inited: " + (ok == null ? "null" : "" + ok),{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 45, className : "piratepig.PiratePig", methodName : "new"});
 	});
 	this.ads.set_on_show(function(id,show) {
-		haxe_Log.trace("on_show -> id: " + id + ", show: " + (show == null ? "null" : "" + show),{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 42, className : "piratepig.PiratePig", methodName : "new"});
+		haxe_Log.trace("on_show -> id: " + id + ", show: " + (show == null ? "null" : "" + show),{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 48, className : "piratepig.PiratePig", methodName : "new"});
+		if(show && _gthis.stage != null) {
+			_gthis.drawPauseSprite(_gthis.stage.stageWidth,_gthis.stage.stageHeight);
+		}
+		_gthis.pauseSprite.set_visible(show);
+		_gthis.Game.setPaused(show);
 	});
 	this.ads.set_on_reward(function(id) {
-		haxe_Log.trace("on_reward -> id: " + id,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 46, className : "piratepig.PiratePig", methodName : "new"});
+		haxe_Log.trace("on_reward -> id: " + id,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 57, className : "piratepig.PiratePig", methodName : "new"});
 	});
 	this.ads.set_on_error(function(id,err) {
-		haxe_Log.trace("on_error -> id: " + id + ", err: " + err,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 50, className : "piratepig.PiratePig", methodName : "new"});
+		haxe_Log.trace("on_error -> id: " + id + ", err: " + err,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 61, className : "piratepig.PiratePig", methodName : "new"});
 	});
 	fakeAds.Init();
 	this.lastTime = openfl_Lib.getTimer();
@@ -3503,11 +3760,109 @@ $hxClasses["piratepig.PiratePig"] = piratepig_PiratePig;
 piratepig_PiratePig.__name__ = "piratepig.PiratePig";
 piratepig_PiratePig.__super__ = openfl_display_Sprite;
 piratepig_PiratePig.prototype = $extend(openfl_display_Sprite.prototype,{
-	onStageClick: function(e) {
-		if(this.ads != null && this.ads.IsAdReady(this.rewardedId)) {
-			haxe_Log.trace("Показываем рекламу id = " + this.rewardedId,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 59, className : "piratepig.PiratePig", methodName : "onStageClick"});
-			this.ads.ShowAd(this.rewardedId);
+	createPauseSprite: function() {
+		this.pauseSprite = new openfl_display_Sprite();
+		this.pauseSprite.set_visible(false);
+		this.pauseSprite.mouseEnabled = true;
+		this.pauseSprite.mouseChildren = false;
+		this.pauseLabel = new openfl_text_TextField();
+		var tf = new openfl_text_TextFormat(null,24,16777215,true);
+		tf.align = 0;
+		this.pauseLabel.set_defaultTextFormat(tf);
+		this.pauseLabel.set_text("РЕКЛАМА, ИГРА НА ПАУЗЕ");
+		this.pauseLabel.set_selectable(false);
+		this.pauseLabel.mouseEnabled = false;
+		this.pauseLabel.set_width(360);
+		this.pauseLabel.set_height(70);
+		this.pauseSprite.addChild(this.pauseLabel);
+	}
+	,getScreenEdges: function() {
+		var boardLocalX = 0;
+		var boardLocalY = 85;
+		var boardLocalW = 600;
+		var boardLocalH = 600;
+		var topLeft = this.Game.localToGlobal(new openfl_geom_Point(boardLocalX,boardLocalY));
+		var bottomRight = this.Game.localToGlobal(new openfl_geom_Point(boardLocalX + boardLocalW,boardLocalY + boardLocalH));
+		if(this.pauseSprite.parent != null) {
+			topLeft = this.pauseSprite.parent.globalToLocal(topLeft);
 		}
+		if(this.pauseSprite.parent != null) {
+			bottomRight = this.pauseSprite.parent.globalToLocal(bottomRight);
+		}
+		return new openfl_geom_Rectangle(topLeft.x,topLeft.y,bottomRight.x - topLeft.x,bottomRight.y - topLeft.y);
+	}
+	,drawPauseSprite: function(newWidth,newHeight) {
+		var g = this.pauseSprite.get_graphics();
+		g.clear();
+		var board = this.getScreenEdges();
+		var bLeft = Math.max(0,board.x);
+		var bTop = Math.max(0,board.y);
+		var bRight = Math.min(newWidth,board.x + board.width);
+		var bBottom = Math.min(newHeight,board.y + board.height);
+		g.beginFill(0,0.55);
+		g.drawRect(0,0,newWidth,bTop);
+		g.drawRect(0,bBottom,newWidth,Math.max(0,newHeight - bBottom));
+		g.drawRect(0,bTop,bLeft,Math.max(0,bBottom - bTop));
+		g.drawRect(bRight,bTop,Math.max(0,newWidth - bRight),Math.max(0,bBottom - bTop));
+		g.endFill();
+		g.beginFill(0,1.0);
+		g.drawRect(board.x,board.y,board.width,board.height);
+		g.endFill();
+		this.pauseLabel.set_x(board.x + (board.width - this.pauseLabel.get_width()) / 2);
+		this.pauseLabel.set_y(board.y + (board.height - this.pauseLabel.get_height()) / 2);
+	}
+	,getinself: function() {
+		var tl = this.Game.localToGlobal(new openfl_geom_Point(0,85));
+		var br = this.Game.localToGlobal(new openfl_geom_Point(600,685));
+		if(this.parent != null) {
+			tl = this.globalToLocal(tl);
+			br = this.globalToLocal(br);
+		}
+		return new openfl_geom_Rectangle(tl.x,tl.y,br.x - tl.x,br.y - tl.y);
+	}
+	,setAdPaused: function(paused) {
+		if(this.isAdPaused == paused) {
+			return;
+		}
+		this.isAdPaused = paused;
+		if(paused && this.stage != null) {
+			this.drawPauseSprite(this.stage.stageWidth,this.stage.stageHeight);
+		}
+		if(this.pauseSprite != null) {
+			this.pauseSprite.set_visible(paused);
+		}
+		if(this.Game != null) {
+			this.Game.setPaused(paused);
+		}
+	}
+	,onStageClick: function(e) {
+		if(this.pauseSprite != null && this.pauseSprite.get_visible()) {
+			return;
+		}
+		if(this.ads == null || this.Game == null) {
+			return;
+		}
+		var localPt = this.globalToLocal(new openfl_geom_Point(e.stageX,e.stageY));
+		var px = localPt.x;
+		var py = localPt.y;
+		var w = this.stage != null ? this.stage.stageWidth : this.get_width();
+		var board = this.getinself();
+		var midX = w * 0.5;
+		if(py >= 0 && py < board.y) {
+			if(px < midX) {
+				if(this.ads.IsAdReady(this.interstitialId)) {
+					haxe_Log.trace("Interstitial id = " + this.interstitialId,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 161, className : "piratepig.PiratePig", methodName : "onStageClick"});
+					this.setAdPaused(true);
+					this.ads.ShowAd(this.interstitialId);
+				}
+			} else if(this.ads.IsAdReady(this.rewardedId)) {
+				haxe_Log.trace("Rewarded id = " + this.rewardedId,{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 167, className : "piratepig.PiratePig", methodName : "onStageClick"});
+				this.setAdPaused(true);
+				this.ads.ShowAd(this.rewardedId);
+			}
+			return;
+		}
+		haxe_Log.trace("Баннер",{ fileName : "Source/piratepig/PiratePig.hx", lineNumber : 174, className : "piratepig.PiratePig", methodName : "onStageClick"});
 	}
 	,onEnterFrame: function(event) {
 		var now = openfl_Lib.getTimer();
@@ -3522,16 +3877,19 @@ piratepig_PiratePig.prototype = $extend(openfl_display_Sprite.prototype,{
 		this.addChild(this.Background);
 		this.addChild(this.Footer);
 		this.addChild(this.Game);
+		this.addChild(this.pauseSprite);
 	}
 	,initialize: function() {
 		this.Background = new openfl_display_Bitmap(openfl_utils_Assets.getBitmapData("images/background_tile.png"));
 		this.Footer = new openfl_display_Bitmap(openfl_utils_Assets.getBitmapData("images/center_bottom.png"));
 		this.Game = new piratepig_PiratePigGame();
+		this.createPauseSprite();
 	}
 	,resize: function(newWidth,newHeight) {
 		this.Background.set_width(newWidth);
 		this.Background.set_height(newHeight);
 		this.Game.resize(newWidth,newHeight);
+		this.drawPauseSprite(newWidth,newHeight);
 		this.Footer.set_scaleX(this.Game.currentScale);
 		this.Footer.set_scaleY(this.Game.currentScale);
 		this.Footer.set_x(newWidth / 2 - this.Footer.get_width() / 2);
@@ -6750,50 +7108,6 @@ haxe_ds__$List_ListIterator.prototype = {
 		return val;
 	}
 	,__class__: haxe_ds__$List_ListIterator
-};
-var haxe_ds_StringMap = function() {
-	this.h = Object.create(null);
-};
-$hxClasses["haxe.ds.StringMap"] = haxe_ds_StringMap;
-haxe_ds_StringMap.__name__ = "haxe.ds.StringMap";
-haxe_ds_StringMap.__interfaces__ = [haxe_IMap];
-haxe_ds_StringMap.stringify = function(h) {
-	var s = "[";
-	var first = true;
-	for (var key in h) {
-		if (first) first = false; else s += ',';
-		s += key + ' => ' + Std.string(h[key]);
-	}
-	return s + "]";
-};
-haxe_ds_StringMap.prototype = {
-	exists: function(key) {
-		return Object.prototype.hasOwnProperty.call(this.h,key);
-	}
-	,get: function(key) {
-		return this.h[key];
-	}
-	,set: function(key,value) {
-		this.h[key] = value;
-	}
-	,remove: function(key) {
-		if(Object.prototype.hasOwnProperty.call(this.h,key)) {
-			delete(this.h[key]);
-			return true;
-		} else {
-			return false;
-		}
-	}
-	,keys: function() {
-		return new haxe_ds__$StringMap_StringMapKeyIterator(this.h);
-	}
-	,iterator: function() {
-		return new haxe_ds__$StringMap_StringMapValueIterator(this.h);
-	}
-	,keyValueIterator: function() {
-		return new haxe_ds__$StringMap_StringMapKeyValueIterator(this.h);
-	}
-	,__class__: haxe_ds_StringMap
 };
 var haxe_ds__$StringMap_StringMapKeyIterator = function(h) {
 	this.h = h;
@@ -26016,7 +26330,7 @@ var lime_utils_AssetCache = function() {
 	this.audio = new haxe_ds_StringMap();
 	this.font = new haxe_ds_StringMap();
 	this.image = new haxe_ds_StringMap();
-	this.version = 711993;
+	this.version = 915828;
 };
 $hxClasses["lime.utils.AssetCache"] = lime_utils_AssetCache;
 lime_utils_AssetCache.__name__ = "lime.utils.AssetCache";
@@ -30119,6 +30433,51 @@ openfl_utils_Dictionary.fromUtilsObjectMap = function(map) {
 openfl_utils_Dictionary.fromClassMap = function(map) {
 	return map;
 };
+var openfl_utils__$Dictionary_UtilsObjectMap = function() {
+	this.map = new haxe_ds_ObjectMap();
+};
+$hxClasses["openfl.utils._Dictionary.UtilsObjectMap"] = openfl_utils__$Dictionary_UtilsObjectMap;
+openfl_utils__$Dictionary_UtilsObjectMap.__name__ = "openfl.utils._Dictionary.UtilsObjectMap";
+openfl_utils__$Dictionary_UtilsObjectMap.__interfaces__ = [haxe_IMap];
+openfl_utils__$Dictionary_UtilsObjectMap.prototype = {
+	clear: function() {
+		this.map.h = { __keys__ : { }};
+	}
+	,copy: function() {
+		var copied = new openfl_utils__$Dictionary_UtilsObjectMap();
+		var key = this.keys();
+		while(key.hasNext()) {
+			var key1 = key.next();
+			copied.set(key1,this.get(key1));
+		}
+		return copied;
+	}
+	,exists: function(key) {
+		return this.map.h.__keys__[key.__id__] != null;
+	}
+	,get: function(key) {
+		return this.map.h[key.__id__];
+	}
+	,keyValueIterator: function() {
+		return new haxe_iterators_MapKeyValueIterator(this);
+	}
+	,keys: function() {
+		return this.map.keys();
+	}
+	,iterator: function() {
+		return this.map.iterator();
+	}
+	,remove: function(key) {
+		return this.map.remove(key);
+	}
+	,set: function(key,value) {
+		this.map.set(key,value);
+	}
+	,toString: function() {
+		return this.map.toString();
+	}
+	,__class__: openfl_utils__$Dictionary_UtilsObjectMap
+};
 var openfl_Lib = function() { };
 $hxClasses["openfl.Lib"] = openfl_Lib;
 openfl_Lib.__name__ = "openfl.Lib";
@@ -30326,14 +30685,6 @@ openfl_Lib.get_current = function() {
 		openfl_utils__$internal_Lib.current = new openfl_display_MovieClip();
 	}
 	return openfl_utils__$internal_Lib.current;
-};
-var openfl__$Vector_IVector = function() { };
-$hxClasses["openfl._Vector.IVector"] = openfl__$Vector_IVector;
-openfl__$Vector_IVector.__name__ = "openfl._Vector.IVector";
-openfl__$Vector_IVector.__isInterface__ = true;
-openfl__$Vector_IVector.prototype = {
-	__class__: openfl__$Vector_IVector
-	,__properties__: {set_length:"set_length",get_length:"get_length"}
 };
 var openfl__$Vector_BoolVector = function(length,fixed,array) {
 	if(fixed == null) {
@@ -31088,204 +31439,6 @@ openfl__$Vector_IntVector.prototype = {
 		return this.__array.length;
 	}
 	,__class__: openfl__$Vector_IntVector
-	,__properties__: {set_length:"set_length",get_length:"get_length"}
-};
-var openfl__$Vector_ObjectVector = function(length,fixed,array,forceCopy) {
-	if(forceCopy == null) {
-		forceCopy = false;
-	}
-	if(fixed == null) {
-		fixed = false;
-	}
-	if(length == null) {
-		length = 0;
-	}
-	if(forceCopy) {
-		this.__array = [];
-		if(array != null) {
-			var _g = 0;
-			var _g1 = array.length;
-			while(_g < _g1) {
-				var i = _g++;
-				this.__array[i] = array[i];
-			}
-		}
-	} else {
-		if(array == null) {
-			array = [];
-		}
-		this.__array = array;
-	}
-	if(length > 0) {
-		this.set_length(length);
-	}
-	this.fixed = fixed;
-};
-$hxClasses["openfl._Vector.ObjectVector"] = openfl__$Vector_ObjectVector;
-openfl__$Vector_ObjectVector.__name__ = "openfl._Vector.ObjectVector";
-openfl__$Vector_ObjectVector.__interfaces__ = [openfl__$Vector_IVector];
-openfl__$Vector_ObjectVector.prototype = {
-	concat: function(a) {
-		if(a == null) {
-			return new openfl__$Vector_ObjectVector(0,false,this.__array.slice());
-		} else {
-			var other = a;
-			if(other.__array.length > 0) {
-				return new openfl__$Vector_ObjectVector(0,false,this.__array.concat(other.__array));
-			} else {
-				return new openfl__$Vector_ObjectVector(0,false,this.__array.slice());
-			}
-		}
-	}
-	,copy: function() {
-		return new openfl__$Vector_ObjectVector(0,this.fixed,this.__array.slice());
-	}
-	,filter: function(callback) {
-		var tmp = this.fixed;
-		var _g = [];
-		var _g1 = 0;
-		var _g2 = this.__array;
-		while(_g1 < _g2.length) {
-			var v = _g2[_g1];
-			++_g1;
-			if(callback(v)) {
-				_g.push(v);
-			}
-		}
-		return new openfl__$Vector_ObjectVector(0,tmp,_g);
-	}
-	,get: function(index) {
-		return this.__array[index];
-	}
-	,indexOf: function(x,from) {
-		if(from == null) {
-			from = 0;
-		}
-		var _g = from;
-		var _g1 = this.__array.length;
-		while(_g < _g1) {
-			var i = _g++;
-			if(this.__array[i] == x) {
-				return i;
-			}
-		}
-		return -1;
-	}
-	,insertAt: function(index,element) {
-		if(!this.fixed || index < this.__array.length) {
-			this.__array.splice(index,0,element);
-		}
-	}
-	,iterator: function() {
-		return new haxe_iterators_ArrayIterator(this.__array);
-	}
-	,join: function(sep) {
-		if(sep == null) {
-			sep = ",";
-		}
-		return this.__array.join(sep);
-	}
-	,lastIndexOf: function(x,from) {
-		var i = from == null || from >= this.__array.length ? this.__array.length - 1 : from;
-		while(i >= 0) {
-			if(this.__array[i] == x) {
-				return i;
-			}
-			--i;
-		}
-		return -1;
-	}
-	,pop: function() {
-		if(!this.fixed) {
-			return this.__array.pop();
-		} else {
-			return null;
-		}
-	}
-	,push: function(x) {
-		if(!this.fixed) {
-			return this.__array.push(x);
-		} else {
-			return this.__array.length;
-		}
-	}
-	,removeAt: function(index) {
-		if(!this.fixed || index < this.__array.length) {
-			return this.__array.splice(index,1)[0];
-		}
-		return null;
-	}
-	,reverse: function() {
-		this.__array.reverse();
-		return this;
-	}
-	,set: function(index,value) {
-		if(!this.fixed || index < this.__array.length) {
-			return this.__array[index] = value;
-		} else {
-			return value;
-		}
-	}
-	,shift: function() {
-		if(!this.fixed) {
-			return this.__array.shift();
-		} else {
-			return null;
-		}
-	}
-	,slice: function(startIndex,endIndex) {
-		if(startIndex == null) {
-			startIndex = 0;
-		}
-		if(endIndex == null) {
-			endIndex = 16777215;
-		}
-		return new openfl__$Vector_ObjectVector(0,false,this.__array.slice(startIndex,endIndex));
-	}
-	,sort: function(f) {
-		this.__array.sort(f);
-	}
-	,splice: function(pos,len) {
-		return new openfl__$Vector_ObjectVector(0,false,this.__array.splice(pos,len));
-	}
-	,toJSON: function() {
-		return this.__array;
-	}
-	,toString: function() {
-		if(this.__array != null) {
-			return this.__array.toString();
-		} else {
-			return null;
-		}
-	}
-	,unshift: function(x) {
-		if(!this.fixed) {
-			this.__array.unshift(x);
-		}
-	}
-	,get_length: function() {
-		return this.__array.length;
-	}
-	,set_length: function(value) {
-		if(!this.fixed) {
-			var currentLength = this.__array.length;
-			if(value < 0) {
-				value = 0;
-			}
-			if(value > currentLength) {
-				var _g = currentLength;
-				var _g1 = value;
-				while(_g < _g1) {
-					var i = _g++;
-					this.__array.push(null);
-				}
-			} else {
-				while(this.__array.length > value) this.__array.pop();
-			}
-		}
-		return this.__array.length;
-	}
-	,__class__: openfl__$Vector_ObjectVector
 	,__properties__: {set_length:"set_length",get_length:"get_length"}
 };
 var openfl_display_Application = function() {
@@ -82413,51 +82566,6 @@ openfl_utils__$Dictionary_FloatMap.prototype = {
 	}
 	,__class__: openfl_utils__$Dictionary_FloatMap
 };
-var openfl_utils__$Dictionary_UtilsObjectMap = function() {
-	this.map = new haxe_ds_ObjectMap();
-};
-$hxClasses["openfl.utils._Dictionary.UtilsObjectMap"] = openfl_utils__$Dictionary_UtilsObjectMap;
-openfl_utils__$Dictionary_UtilsObjectMap.__name__ = "openfl.utils._Dictionary.UtilsObjectMap";
-openfl_utils__$Dictionary_UtilsObjectMap.__interfaces__ = [haxe_IMap];
-openfl_utils__$Dictionary_UtilsObjectMap.prototype = {
-	clear: function() {
-		this.map.h = { __keys__ : { }};
-	}
-	,copy: function() {
-		var copied = new openfl_utils__$Dictionary_UtilsObjectMap();
-		var key = this.keys();
-		while(key.hasNext()) {
-			var key1 = key.next();
-			copied.set(key1,this.get(key1));
-		}
-		return copied;
-	}
-	,exists: function(key) {
-		return this.map.h.__keys__[key.__id__] != null;
-	}
-	,get: function(key) {
-		return this.map.h[key.__id__];
-	}
-	,keyValueIterator: function() {
-		return new haxe_iterators_MapKeyValueIterator(this);
-	}
-	,keys: function() {
-		return this.map.keys();
-	}
-	,iterator: function() {
-		return this.map.iterator();
-	}
-	,remove: function(key) {
-		return this.map.remove(key);
-	}
-	,set: function(key,value) {
-		this.map.set(key,value);
-	}
-	,toString: function() {
-		return this.map.toString();
-	}
-	,__class__: openfl_utils__$Dictionary_UtilsObjectMap
-};
 var openfl_utils_Endian = {};
 openfl_utils_Endian.fromLimeEndian = function(value) {
 	switch(value._hx_index) {
@@ -84547,6 +84655,7 @@ piratepig_ButtonState.prototype = {
 	,__class__: piratepig_ButtonState
 };
 var piratepig_PiratePigGame = function() {
+	this.isPaused = false;
 	openfl_display_Sprite.call(this);
 	this.initialize();
 	this.construct();
@@ -84593,6 +84702,20 @@ piratepig_PiratePigGame.prototype = $extend(openfl_display_Sprite.prototype,{
 		}
 		this.TileContainer.addChild(tile);
 		this.needToCheckMatches = true;
+	}
+	,setPaused: function(v) {
+		this.isPaused = v;
+		this.mouseEnabled = !v;
+		this.mouseChildren = !v;
+		if(v) {
+			this.selectedTile = null;
+			this.cacheMouse = null;
+			motion_Actuate.pauseAll();
+			openfl_media_SoundMixer.set_soundTransform(new openfl_media_SoundTransform(0));
+		} else {
+			motion_Actuate.resumeAll();
+			openfl_media_SoundMixer.set_soundTransform(new openfl_media_SoundTransform(1));
+		}
 	}
 	,construct: function() {
 		this.Logo.smoothing = true;
@@ -84709,13 +84832,13 @@ piratepig_PiratePigGame.prototype = $extend(openfl_display_Sprite.prototype,{
 					if(matches >= 2 && previousType != -1) {
 						if(accumulateScore) {
 							if(matches > 3) {
-								haxe_Log.trace("Совпало 5 и более клеток",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 295, className : "piratepig.PiratePigGame", methodName : "findMatches"});
+								haxe_Log.trace("Совпало 5 и более клеток",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 310, className : "piratepig.PiratePigGame", methodName : "findMatches"});
 								this.Sound5.play();
 							} else if(matches > 2) {
-								haxe_Log.trace("Совпало 4 клетки",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 299, className : "piratepig.PiratePigGame", methodName : "findMatches"});
+								haxe_Log.trace("Совпало 4 клетки",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 314, className : "piratepig.PiratePigGame", methodName : "findMatches"});
 								this.Sound4.play();
 							} else {
-								haxe_Log.trace("Совпало 3 клетки",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 303, className : "piratepig.PiratePigGame", methodName : "findMatches"});
+								haxe_Log.trace("Совпало 3 клетки",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 318, className : "piratepig.PiratePigGame", methodName : "findMatches"});
 								this.Sound3.play();
 							}
 							this.currentScore += Math.pow(matches,2) * 50 | 0;
@@ -84796,7 +84919,7 @@ piratepig_PiratePigGame.prototype = $extend(openfl_display_Sprite.prototype,{
 		}
 	}
 	,newGame: function() {
-		haxe_Log.trace("Игра началась",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 417, className : "piratepig.PiratePigGame", methodName : "newGame"});
+		haxe_Log.trace("Игра началась",{ fileName : "Source/piratepig/PiratePigGame.hx", lineNumber : 432, className : "piratepig.PiratePigGame", methodName : "newGame"});
 		this.currentScore = 0;
 		this.Score.set_text("0");
 		var _g = 0;
@@ -84949,6 +85072,9 @@ piratepig_PiratePigGame.prototype = $extend(openfl_display_Sprite.prototype,{
 		this.cacheMouse = null;
 	}
 	,this_onEnterFrame: function(event) {
+		if(this.isPaused) {
+			return;
+		}
 		this.updateGamepadInput();
 		if(this.needToCheckMatches) {
 			var matchedTiles = [];
@@ -85105,6 +85231,8 @@ openfl_display_Loader.__registerDefaultLoaders();
 openfl_display__$internal_CanvasGraphics.hitTestCanvas = js_Browser.get_supported() ? window.document.createElement("canvas") : null;
 openfl_display__$internal_CanvasGraphics.hitTestContext = js_Browser.get_supported() ? openfl_display__$internal_CanvasGraphics.hitTestCanvas.getContext("2d") : null;
 openfl_Vector.__meta__ = { statics : { toNullVector : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
+openfl__$Vector_IVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
+openfl__$Vector_ObjectVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { concat : { SuppressWarnings : ["checkstyle:Dynamic"]}, toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}, _ : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl_display_DisplayObject.__meta__ = { fields : { __cairo : { SuppressWarnings : ["checkstyle:Dynamic"]}, addEventListener : { SuppressWarnings : ["checkstyle:Dynamic"]}, removeEventListener : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl_display_DisplayObject.__broadcastEvents = new haxe_ds_StringMap();
 openfl_display_DisplayObject.__instanceCount = 0;
@@ -86520,17 +86648,16 @@ motion_Actuate.targetLibraries = new haxe_ds_ObjectMap();
 motion_easing_Quad.easeIn = new motion_easing__$Quad_QuadEaseIn();
 motion_easing_Quad.easeInOut = new motion_easing__$Quad_QuadEaseInOut();
 motion_easing_Quad.easeOut = new motion_easing__$Quad_QuadEaseOut();
+openfl_utils__$Dictionary_UtilsObjectMap.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
 openfl_Lib.__lastTimerID = 0;
 openfl_Lib.__sentWarnings = new haxe_ds_StringMap();
 openfl_Lib.__timers = new haxe_ds_IntMap();
 openfl_Lib.__registeredClassAliases = new haxe_ds_StringMap();
 openfl_Lib.__registeredClasses = openfl_utils_Dictionary.toUtilsObjectMap(null);
-openfl__$Vector_IVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
 openfl__$Vector_BoolVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl__$Vector_FloatVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}, _ : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl__$Vector_FunctionVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl__$Vector_IntVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
-openfl__$Vector_ObjectVector.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, fields : { concat : { SuppressWarnings : ["checkstyle:Dynamic"]}, toJSON : { SuppressWarnings : ["checkstyle:Dynamic"]}, _ : { SuppressWarnings : ["checkstyle:Dynamic"]}}};
 openfl_display_Application.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
 openfl_geom_Rectangle.__pool = new lime_utils_ObjectPool(function() {
 	return new openfl_geom_Rectangle();
@@ -87450,7 +87577,6 @@ openfl_utils_CompressionAlgorithm.LZMA = 1;
 openfl_utils_CompressionAlgorithm.ZLIB = 2;
 openfl_utils__$Dictionary_ClassMap.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
 openfl_utils__$Dictionary_FloatMap.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
-openfl_utils__$Dictionary_UtilsObjectMap.__meta__ = { obj : { SuppressWarnings : ["checkstyle:FieldDocComment"]}};
 openfl_utils_Endian.BIG_ENDIAN = 0;
 openfl_utils_Endian.LITTLE_ENDIAN = 1;
 openfl_utils_Object.__meta__ = { statics : { iterator : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, __get : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, __set : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, __getArray : { SuppressWarnings : ["checkstyle:FieldDocComment"]}, __setArray : { SuppressWarnings : ["checkstyle:FieldDocComment"]}}};
