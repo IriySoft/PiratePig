@@ -1,0 +1,16 @@
+Export/
+export/
+bin/
+obj/
+*.eot
+*.svg
+*.ttf
+*.woff
+*.woff2
+.vscode/
+*.hxproj
+*.hxproj.user
+Error
+*.log
+.DS_Store
+Thumbs.db
