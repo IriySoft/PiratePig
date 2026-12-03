@@ -18,171 +18,302 @@ import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
 
 class PiratePig extends Sprite {
-	
+	private var isGamePaused:Bool = false;
 	private var Background:Bitmap;
 	private var Footer:Bitmap;
-	private var Game:PiratePigGame; 
+	private var Game:PiratePigGame;
 	private var pauseSprite:Sprite;
 	private var pauseLabel:TextField;
 	private var ads:AdsI;
 	private var interstitialId:Int = -1;
 	private var rewardedId:Int = -1;
 	private var lastTime:Int = 0;
-	
+	private var pauseBtnSprite:Sprite;
+	private var interstitialBtnSprite:Sprite;
+	private var rewardedBtnSprite:Sprite;
+	private var pauseWindowSprite:Sprite;
+	private var pauseWindowLabel:TextField;
+	private var isAdPaused:Bool = false;
+	private var isAdPlaying:Bool = false;
+
 	public function new () {
 		super ();
 		initialize ();
 		construct ();
-		resize (stage.stageWidth, stage.stageHeight);
-		stage.addEventListener (Event.RESIZE, stage_onResize);
+
 		var fakeAds = new FakeAds();
 		fakeAds.set_allow(true);
 		fakeAds.set_reward(true);
 		interstitialId = fakeAds.AddInterstitial();
 		rewardedId = fakeAds.AddRewarded();
+		fakeAds.UpdateInterstitialDenyTime(0);
 		ads = fakeAds;
+
 		ads.set_on_inited(function(ok:Bool) {
 			trace("on_inited: " + ok);
 		});
 		ads.set_on_show(function(id:Int, show:Bool) {
 			trace("on_show -> id: " + id + ", show: " + show);
-			if (show && stage != null) {
-				drawPauseSprite(stage.stageWidth, stage.stageHeight);
+			if (show) {
+				isAdPlaying = true;
+				setAdPaused(true);
+			} else {
+				isAdPlaying = false;
 			}
-			pauseSprite.visible = show;
-			Game.setPaused(show);
 		});
-		
 		ads.set_on_reward(function(id:Int) {
 			trace("on_reward -> id: " + id);
 		});
-		
 		ads.set_on_error(function(id:Int, err:String) {
 			trace("on_error -> id: " + id + ", err: " + err);
+			isAdPlaying = false;
+			setAdPaused(false);
 		});
+
+		if (stage != null) {
+			TestUi();
+		} else {
+			addEventListener(Event.ADDED_TO_STAGE, onAddedToStageInitUi);
+		}
+
 		fakeAds.Init();
 		lastTime = Lib.getTimer();
 		addEventListener(Event.ENTER_FRAME, onEnterFrame);
-		stage.addEventListener(MouseEvent.CLICK, onStageClick);
+
+		if (stage != null) {
+			resize(stage.stageWidth, stage.stageHeight);
+			stage.addEventListener(Event.RESIZE, stage_onResize);
+			stage.addEventListener(MouseEvent.CLICK, onStageClick, true);
+		}
+	}
+
+	private function onAddedToStageInitUi(e:Event):Void {
+		removeEventListener(Event.ADDED_TO_STAGE, onAddedToStageInitUi);
+		TestUi();
+		if (stage != null) {
+			resize(stage.stageWidth, stage.stageHeight);
+			stage.addEventListener(Event.RESIZE, stage_onResize);
+			stage.addEventListener(MouseEvent.CLICK, onStageClick, true);
+		}
+	}
+
+	private function TestUi():Void {
+		pauseBtnSprite = createButton(70, 50, "P");
+		pauseBtnSprite.addEventListener(MouseEvent.CLICK, onPauseButtonClick);
+		addChild(pauseBtnSprite);
+		interstitialBtnSprite = createButton(180, 75, "Interstitial");
+		interstitialBtnSprite.addEventListener(MouseEvent.CLICK, onInterstitialButtonClick);
+		addChild(interstitialBtnSprite);
+		rewardedBtnSprite = createButton(180, 75, "Rewarded");
+		rewardedBtnSprite.addEventListener(MouseEvent.CLICK, onRewardedButtonClick);
+		addChild(rewardedBtnSprite);
+		pauseWindowSprite = new Sprite();
+		var boxW:Float = 260;
+		var boxH:Float = 170;
+		pauseWindowSprite.graphics.clear();
+		pauseWindowSprite.graphics.lineStyle(4, 0x000000);
+		pauseWindowSprite.graphics.beginFill(0xBDBDBD, 0.95);
+		pauseWindowSprite.graphics.drawRect(0, 0, boxW, boxH);
+		pauseWindowSprite.graphics.endFill();
+
+		var tf:TextFormat = new TextFormat("_sans", 26, 0x0000FF, true);
+		pauseWindowLabel = new TextField();
+		pauseWindowLabel.defaultTextFormat = tf;
+		pauseWindowLabel.text = "ПАУЗА";
+		pauseWindowLabel.selectable = false;
+		pauseWindowLabel.mouseEnabled = false;
+		pauseWindowLabel.width = boxW - 24;
+		pauseWindowLabel.height = 40;
+		pauseWindowLabel.x = 14;
+		pauseWindowLabel.y = 14;
+		pauseWindowSprite.addChild(pauseWindowLabel);
+		pauseWindowSprite.visible = false;
+		addChild(pauseWindowSprite);
+		layoutTestUi();
+	}
+
+	private static inline var BASE_WIDTH:Float = 800;
+	private static inline var BASE_HEIGHT:Float = 600;
+
+	private function layoutTestUi():Void {
+		var w:Float = stage != null ? stage.stageWidth : BASE_WIDTH;
+		var h:Float = stage != null ? stage.stageHeight : BASE_HEIGHT;
+
+		var topLeft:Point = globalToLocal(new Point(0, 0));
+		var bottomRight:Point = globalToLocal(new Point(w, h));
+		var viewW:Float = bottomRight.x - topLeft.x;
+		var viewH:Float = bottomRight.y - topLeft.y;
+
+		var uiScale:Float = Math.min(viewW / BASE_WIDTH, viewH / BASE_HEIGHT);
+		if (uiScale <= 0) uiScale = 1;
+		var margin:Float = 12 * uiScale;
+		if (pauseBtnSprite != null) {
+			pauseBtnSprite.scaleX = uiScale;
+			pauseBtnSprite.scaleY = uiScale;
+			pauseBtnSprite.x = topLeft.x + viewW * 0.56;
+			pauseBtnSprite.y = topLeft.y + margin;
+		}
+		if (interstitialBtnSprite != null) {
+			interstitialBtnSprite.scaleX = uiScale;
+			interstitialBtnSprite.scaleY = uiScale;
+			interstitialBtnSprite.x = topLeft.x + margin;
+			interstitialBtnSprite.y = topLeft.y + viewH - 75 * uiScale - margin;
+		}
+		if (rewardedBtnSprite != null) {
+			rewardedBtnSprite.scaleX = uiScale;
+			rewardedBtnSprite.scaleY = uiScale;
+			rewardedBtnSprite.x = topLeft.x + viewW - 180 * uiScale - margin;
+			rewardedBtnSprite.y = topLeft.y + viewH - 75 * uiScale - margin;
+		}
+		if (pauseWindowSprite != null) {
+			pauseWindowSprite.scaleX = uiScale;
+			pauseWindowSprite.scaleY = uiScale;
+			pauseWindowSprite.x = topLeft.x + (viewW - 260 * uiScale) * 0.5;
+			pauseWindowSprite.y = topLeft.y + (viewH - 170 * uiScale) * 0.5;
+		}
+	}
+
+	private function createButton(btnW:Float, btnH:Float, labelText:String):Sprite {
+		var btn:Sprite = new Sprite();
+		btn.buttonMode = true;
+		btn.graphics.lineStyle(4, 0x800000);
+		btn.graphics.beginFill(0xFF0000);
+		btn.graphics.drawRect(0, 0, btnW, btnH);
+		btn.graphics.endFill();
+		var tf:TextFormat = new TextFormat("_sans", 18, 0x000000, true);
+		var label:TextField = new TextField();
+		label.defaultTextFormat = tf;
+		label.text = labelText;
+		label.selectable = false;
+		label.mouseEnabled = false;
+		label.width = btnW - 10;
+		label.height = btnH - 10;
+		label.x = 8;
+		label.y = 8;
+		btn.addChild(label);
+
+		return btn;
+	}
+
+	private function onPauseButtonClick(e:MouseEvent):Void {
+		if (isAdPaused || isAdPlaying) return;
+		e.stopPropagation();
+		setAdPaused(true);
+	}
+
+	private function onInterstitialButtonClick(e:MouseEvent):Void {
+		if (isAdPaused || isAdPlaying) return;
+		e.stopPropagation();
+		if (ads != null && ads.IsAdReady(interstitialId)) {
+			trace("Запуск Interstitial id = " + interstitialId);
+			ads.ShowAd(interstitialId);
+		}
+	}
+
+	private function onRewardedButtonClick(e:MouseEvent):Void {
+		if (isAdPaused || isAdPlaying) return;
+		e.stopPropagation();
+		if (ads != null && ads.IsAdReady(rewardedId)) {
+			trace("Запуск Rewarded id = " + rewardedId);
+			ads.ShowAd(rewardedId);
+		}
+	}
+
+	private function onStageClick(e:MouseEvent):Void {
+		if (!isAdPaused) return;
+		e.stopImmediatePropagation();
+		if (isAdPlaying) return;
+		setAdPaused(false);
+	}
+
+	private function setAdPaused(paused:Bool):Void {
+		if (isAdPaused == paused) return;
+		isAdPaused = paused;
+		if (pauseWindowSprite != null) {
+			pauseWindowSprite.visible = paused;
+			if (paused && parent != null) {
+				setChildIndex(pauseWindowSprite, numChildren - 1);
+			}
+		}
+		if (Game != null) {
+			Game.setPaused(paused);
+		}
 	}
 
 	private function createPauseSprite():Void {
-	pauseSprite = new Sprite();
-	pauseSprite.visible = false;
-	pauseSprite.mouseEnabled = true;
-	pauseSprite.mouseChildren = false;
-	pauseLabel = new TextField();
-	var tf = new TextFormat(null, 24, 0xFFFFFF, true);
-	tf.align = TextFormatAlign.CENTER;
-	pauseLabel.defaultTextFormat = tf;
-	pauseLabel.text = "РЕКЛАМА, ИГРА НА ПАУЗЕ";
-	pauseLabel.selectable = false;
-	pauseLabel.mouseEnabled = false;
-	pauseLabel.width = 360;
-	pauseLabel.height = 70;
-	pauseSprite.addChild(pauseLabel);
-}
-
-private function getScreenEdges():Rectangle {
-	var boardLocalX:Float = 0;
-	var boardLocalY:Float = 85;
-	var boardLocalW:Float = 75 * 8;
-	var boardLocalH:Float = 75 * 8;
-	var topLeft:Point = Game.localToGlobal(new Point(boardLocalX, boardLocalY));
-	var bottomRight:Point = Game.localToGlobal(new Point(boardLocalX + boardLocalW, boardLocalY + boardLocalH));
-	topLeft = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(topLeft) : topLeft;
-	bottomRight = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(bottomRight) : bottomRight;
-	return new Rectangle(
-		topLeft.x,
-		topLeft.y,
-		bottomRight.x - topLeft.x,
-		bottomRight.y - topLeft.y
-	);
-}
-
-private function drawPauseSprite(newWidth:Int, newHeight:Int):Void {
-	var g = pauseSprite.graphics;
-	g.clear();
-	var board:Rectangle = getScreenEdges();
-	var bLeft:Float = Math.max(0, board.x);
-	var bTop:Float = Math.max(0, board.y);
-	var bRight:Float = Math.min(newWidth, board.x + board.width);
-	var bBottom:Float = Math.min(newHeight, board.y + board.height);
-	g.beginFill(0x000000, 0.55);
-	g.drawRect(0, 0, newWidth, bTop);
-	g.drawRect(0, bBottom, newWidth, Math.max(0, newHeight - bBottom));
-	g.drawRect(0, bTop, bLeft, Math.max(0, bBottom - bTop));
-	g.drawRect(bRight, bTop, Math.max(0, newWidth - bRight), Math.max(0, bBottom - bTop));
-	g.endFill();
-	g.beginFill(0x000000, 1.0);
-	g.drawRect(board.x, board.y, board.width, board.height);
-	g.endFill();
-	pauseLabel.x = board.x + (board.width - pauseLabel.width) / 2;
-	pauseLabel.y = board.y + (board.height - pauseLabel.height) / 2;
-}
-private function getinself():Rectangle {
-	var tl:Point = Game.localToGlobal(new Point(0, 85));
-	var br:Point = Game.localToGlobal(new Point(75 * 8, 85 + 75 * 8));
-	if (parent != null) {
-		tl = globalToLocal(tl);
-		br = globalToLocal(br);
+		pauseSprite = new Sprite();
+		pauseSprite.visible = false;
+		pauseSprite.mouseEnabled = true;
+		pauseSprite.mouseChildren = false;
+		pauseLabel = new TextField();
+		var tf = new TextFormat(null, 24, 0xFFFFFF, true);
+		tf.align = TextFormatAlign.CENTER;
+		pauseLabel.defaultTextFormat = tf;
+		pauseLabel.text = "РЕКЛАМА, ИГРА НА ПАУЗЕ";
+		pauseLabel.selectable = false;
+		pauseLabel.mouseEnabled = false;
+		pauseLabel.width = 360;
+		pauseLabel.height = 70;
+		pauseSprite.addChild(pauseLabel);
 	}
-	return new Rectangle(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
-}
-private var isAdPaused:Bool = false;
 
-private function setAdPaused(paused:Bool):Void {
-	if (isAdPaused == paused) return;
-	isAdPaused = paused;
+	private function getScreenEdges():Rectangle {
+		var boardLocalX:Float = 0;
+		var boardLocalY:Float = 85;
+		var boardLocalW:Float = 75 * 8;
+		var boardLocalH:Float = 75 * 8;
+		var topLeft:Point = Game.localToGlobal(new Point(boardLocalX, boardLocalY));
+		var bottomRight:Point = Game.localToGlobal(new Point(boardLocalX + boardLocalW, boardLocalY + boardLocalH));
+		topLeft = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(topLeft) : topLeft;
+		bottomRight = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(bottomRight) : bottomRight;
+		return new Rectangle(
+			topLeft.x,
+			topLeft.y,
+			bottomRight.x - topLeft.x,
+			bottomRight.y - topLeft.y
+		);
+	}
 
-	if (paused && stage != null) {
-		drawPauseSprite(stage.stageWidth, stage.stageHeight);
+	private function drawPauseSprite(newWidth:Int, newHeight:Int):Void {
+		var g = pauseSprite.graphics;
+		g.clear();
+		var board:Rectangle = getScreenEdges();
+		var bLeft:Float = Math.max(0, board.x);
+		var bTop:Float = Math.max(0, board.y);
+		var bRight:Float = Math.min(newWidth, board.x + board.width);
+		var bBottom:Float = Math.min(newHeight, board.y + board.height);
+		g.beginFill(0x000000, 0.55);
+		g.drawRect(0, 0, newWidth, bTop);
+		g.drawRect(0, bBottom, newWidth, Math.max(0, newHeight - bBottom));
+		g.drawRect(0, bTop, bLeft, Math.max(0, bBottom - bTop));
+		g.drawRect(bRight, bTop, Math.max(0, newWidth - bRight), Math.max(0, bBottom - bTop));
+		g.endFill();
+		g.beginFill(0x000000, 1.0);
+		g.drawRect(board.x, board.y, board.width, board.height);
+		g.endFill();
+		pauseLabel.x = board.x + (board.width - pauseLabel.width) / 2;
+		pauseLabel.y = board.y + (board.height - pauseLabel.height) / 2;
 	}
-	if (pauseSprite != null) {
-		pauseSprite.visible = paused;
-	}
-	if (Game != null) {
-		Game.setPaused(paused);
-	}
-}
 
-private function onStageClick(e:MouseEvent):Void {
-	if (pauseSprite != null && pauseSprite.visible) return;
-	if (ads == null || Game == null) return;
-	var localPt:Point = globalToLocal(new Point(e.stageX, e.stageY));
-	var px:Float = localPt.x;
-	var py:Float = localPt.y;
-	var w:Float = stage != null ? stage.stageWidth : width;
-	var board:Rectangle = getinself();
-	var midX:Float = w * 0.5;
-	if (py >= 0 && py < board.y) {
-		if (px < midX) {
-			if (ads.IsAdReady(interstitialId)) {
-				trace("Interstitial id = " + interstitialId);
-				setAdPaused(true);
-				ads.ShowAd(interstitialId);
-			}
-		} else {
-			if (ads.IsAdReady(rewardedId)) {
-				trace("Rewarded id = " + rewardedId);
-				setAdPaused(true);
-				ads.ShowAd(rewardedId);
-			}
+	private function getinself():Rectangle {
+		var tl:Point = Game.localToGlobal(new Point(0, 85));
+		var br:Point = Game.localToGlobal(new Point(75 * 8, 85 + 75 * 8));
+		if (parent != null) {
+			tl = globalToLocal(tl);
+			br = globalToLocal(br);
 		}
-		return;
-	}
-		trace("Баннер");
+		return new Rectangle(tl.x, tl.y, br.x - tl.x, br.y - tl.y);
 	}
 
 	private function onEnterFrame(event:Event):Void {
 		var now = Lib.getTimer();
 		var dt = (now - lastTime) / 1000.0;
-		lastTime = now;	
+		lastTime = now;
 		if (ads != null) {
 			ads.Process(dt);
 		}
 	}
-	
+
 	private function construct ():Void {
 		Footer.smoothing = true;
 		addChild (Background);
@@ -190,22 +321,26 @@ private function onStageClick(e:MouseEvent):Void {
 		addChild (Game);
 		addChild (pauseSprite);
 	}
+
 	private function initialize ():Void {
 		Background = new Bitmap (Assets.getBitmapData ("images/background_tile.png"));
 		Footer = new Bitmap (Assets.getBitmapData ("images/center_bottom.png"));
 		Game = new PiratePigGame ();
 		createPauseSprite();
 	}
+
 	private function resize (newWidth:Int, newHeight:Int):Void {
 		Background.width = newWidth;
-		Background.height = newHeight;	
+		Background.height = newHeight;
 		Game.resize (newWidth, newHeight);
 		drawPauseSprite(newWidth, newHeight);
+		layoutTestUi();
 		Footer.scaleX = Game.currentScale;
 		Footer.scaleY = Game.currentScale;
 		Footer.x = newWidth / 2 - Footer.width / 2;
 		Footer.y = newHeight - Footer.height;
 	}
+
 	private function stage_onResize (event:Event):Void {
 		resize (stage.stageWidth, stage.stageHeight);
 	}

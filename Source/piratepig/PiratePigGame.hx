@@ -32,9 +32,8 @@ class PiratePigGame extends Sprite {
 	
 	private static var NUM_COLUMNS = 8;
 	private static var NUM_ROWS = 8;
-	
+	private var isGamePaused:Bool = false;
 	private static var tileImages = [ "images/game_bear.png", "images/game_bunny_02.png", "images/game_carrot.png", "images/game_lemon.png", "images/game_panda.png", "images/game_piratePig.png" ];
-	private var isPaused:Bool = false;
 	private var Background:Sprite;
 	private var Cursor:Bitmap;
 	private var CursorHighlight:Bitmap;
@@ -48,7 +47,6 @@ class PiratePigGame extends Sprite {
 	
 	public var currentScale:Float;
 	public var currentScore:Int;
-	
 	private var cacheMouse:Point;
 	private var cursorPosition:Point;
 	private var gamepads:Array<GamepadWrapper>;
@@ -127,18 +125,32 @@ class PiratePigGame extends Sprite {
 		
 	}
 	
-public function setPaused(v:Bool):Void {
-	isPaused = v;
-	mouseEnabled = !v;
-	mouseChildren = !v;
-	if (v) {
+public function isPaused():Bool
+{
+	return isGamePaused;
+}
+
+public function setPaused(paused:Bool):Void
+{
+	if (isGamePaused == paused) return;
+	isGamePaused = paused;
+
+	mouseEnabled = !paused;
+	mouseChildren = !paused;
+	TileContainer.mouseEnabled = !paused;
+	TileContainer.mouseChildren = !paused;
+
+	if (paused)
+	{
 		selectedTile = null;
 		cacheMouse = null;
+		Cursor.visible = false;
+		CursorHighlight.visible = false;
 		Actuate.pauseAll();
-		SoundMixer.soundTransform = new SoundTransform(0);
-	} else {
+	}
+	else
+	{
 		Actuate.resumeAll();
-		SoundMixer.soundTransform = new SoundTransform(1);
 	}
 }
 	private function construct ():Void {
@@ -692,7 +704,7 @@ public function setPaused(v:Bool):Void {
 	//Удаляет и обрушает плитки, вызывая и дополняя механику findMatches с еще одной доп проверкой
 	//графически перериосвывает очки и обновляет ввод.
 	private function this_onEnterFrame (event:Event):Void {
-		if (isPaused) return;
+		if (isGamePaused) return;
 		updateGamepadInput ();
 		if (needToCheckMatches) {
 			
