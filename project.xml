@@ -11,6 +11,7 @@
 	<set name="ISF_ADS_FIRST_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_ADS_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_VERBOSE_LOG" />
+	<set name="ISF_LAGGED_SDK" />
 	<source path="Source" />
 	<haxelib name="hxsignal" />
 	<haxelib name="openfl" />

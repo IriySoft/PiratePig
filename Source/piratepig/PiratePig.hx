@@ -16,6 +16,9 @@ import openfl.geom.Rectangle;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
+#if ISF_LAGGED_SDK
+import extension.ads.LaggedSdk;
+#end
 
 class PiratePig extends Sprite {
 	private var isGamePaused:Bool = false;
@@ -40,7 +43,7 @@ class PiratePig extends Sprite {
 		super ();
 		initialize ();
 		construct ();
-
+		initAds();
 		var fakeAds = new FakeAds();
 		fakeAds.set_allow(true);
 		fakeAds.set_reward(true);
@@ -135,6 +138,12 @@ class PiratePig extends Sprite {
 	private static inline var BASE_WIDTH:Float = 800;
 	private static inline var BASE_HEIGHT:Float = 600;
 
+	private function buttonsVisible(visible:Bool):Void {
+		if (pauseBtnSprite != null) pauseBtnSprite.visible = visible;
+		if (interstitialBtnSprite != null) interstitialBtnSprite.visible = visible;
+		if (rewardedBtnSprite != null) rewardedBtnSprite.visible = visible;
+	}
+
 	private function layoutTestUi():Void {
 		var w:Float = stage != null ? stage.stageWidth : BASE_WIDTH;
 		var h:Float = stage != null ? stage.stageHeight : BASE_HEIGHT;
@@ -228,17 +237,18 @@ class PiratePig extends Sprite {
 
 	private function setAdPaused(paused:Bool):Void {
 		if (isAdPaused == paused) return;
-		isAdPaused = paused;
-		if (pauseWindowSprite != null) {
-			pauseWindowSprite.visible = paused;
-			if (paused && parent != null) {
-				setChildIndex(pauseWindowSprite, numChildren - 1);
+			isAdPaused = paused;
+			buttonsVisible(!paused);
+			if (pauseWindowSprite != null) {
+				pauseWindowSprite.visible = paused;
+				if (paused && parent != null) {
+					setChildIndex(pauseWindowSprite, numChildren - 1);
+				}
+			}
+			if (Game != null) {
+				Game.setPaused(paused);
 			}
 		}
-		if (Game != null) {
-			Game.setPaused(paused);
-		}
-	}
 
 	private function createPauseSprite():Void {
 		pauseSprite = new Sprite();
@@ -343,5 +353,52 @@ class PiratePig extends Sprite {
 
 	private function stage_onResize (event:Event):Void {
 		resize (stage.stageWidth, stage.stageHeight);
+	}
+
+	private function initAds():Void {
+		#if ISF_LAGGED_SDK
+		var lagged = new LaggedSdk();
+		ads = lagged;
+		interstitialId = lagged.AddInterstitial();
+		rewardedId = lagged.AddRewarded();
+		#else
+		var fake = new FakeAds();
+		fake.set_allow(true);
+		fake.set_reward(true);
+		ads = fake;
+		interstitialId = fake.AddInterstitial();
+		rewardedId = fake.AddRewarded();
+		#end
+
+		ads.UpdateInterstitialDenyTime(0);
+
+		ads.set_on_inited(function(ok:Bool) {
+			trace("on_inited: " + ok);
+		});
+		ads.set_on_show(function(id:Int, show:Bool) {
+			trace("on_show -> id: " + id + ", show: " + show);
+			if (show) {
+				isAdPlaying = true;
+				setAdPaused(true);
+			} else {
+				isAdPlaying = false;
+			}
+		});
+		ads.set_on_reward(function(id:Int) {
+			trace("on_reward -> id: " + id);
+		});
+		ads.set_on_error(function(id:Int, err:String) {
+			trace("on_error -> id: " + id + ", err: " + err);
+			isAdPlaying = false;
+			setAdPaused(false);
+		});
+
+		#if ISF_LAGGED_SDK
+		lagged.Init();
+		trace("lagged_inited");
+		#else
+		fake.Init();
+		trace("fake_inited");
+		#end
 	}
 }
