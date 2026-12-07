@@ -9,15 +9,18 @@ import openfl.events.MouseEvent;
 import openfl.system.Capabilities;
 import openfl.Assets;
 import openfl.Lib;
-import extension.ads.FakeAds;
 import extension.ads.AdsI;
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
 import openfl.text.TextField;
 import openfl.text.TextFormat;
 import openfl.text.TextFormatAlign;
-#if ISF_LAGGED_SDK
+#if ISF_YOUTUBE_PLAYABLES_SDK
+import extension.ads.YouTubePlayablesSdk;
+#elseif ISF_LAGGED_SDK
 import extension.ads.LaggedSdk;
+#else
+import extension.ads.FakeAds;
 #end
 
 class PiratePig extends Sprite {
@@ -356,7 +359,12 @@ class PiratePig extends Sprite {
 	}
 
 	private function initAds():Void {
-		#if ISF_LAGGED_SDK
+		#if ISF_YOUTUBE_PLAYABLES_SDK
+		var yt = new YouTubePlayablesSdk();
+		ads = yt;
+		interstitialId = yt.AddInterstitial();
+		rewardedId = yt.AddRewarded();
+		#elseif ISF_LAGGED_SDK
 		var lagged = new LaggedSdk();
 		ads = lagged;
 		interstitialId = lagged.AddInterstitial();
@@ -393,7 +401,10 @@ class PiratePig extends Sprite {
 			setAdPaused(false);
 		});
 
-		#if ISF_LAGGED_SDK
+		#if ISF_YOUTUBE_PLAYABLES_SDK
+		yt.Init();
+		trace("youtube_inited");
+		#elseif ISF_LAGGED_SDK
 		lagged.Init();
 		trace("lagged_inited");
 		#else
