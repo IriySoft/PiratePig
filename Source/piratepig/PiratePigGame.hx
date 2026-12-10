@@ -47,6 +47,7 @@ class PiratePigGame extends Sprite {
 	
 	public var currentScale:Float;
 	public var currentScore:Int;
+	public var onScoreChanged:Int->Void = null;
 	private var cacheMouse:Point;
 	private var cursorPosition:Point;
 	private var gamepads:Array<GamepadWrapper>;
@@ -722,6 +723,9 @@ public function setPaused(paused:Bool):Void
 			if (matchedTiles.length > 0) {
 				
 				Score.text = Std.string (currentScore);
+				if (onScoreChanged != null) {
+					onScoreChanged(currentScore);
+				}
 				dropTiles ();
 				
 			}
