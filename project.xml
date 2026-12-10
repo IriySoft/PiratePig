@@ -3,16 +3,17 @@
 	
 	<meta title="Pirate Pig" package="org.openfl.samples.piratepig" version="1.0.0" company="OpenFL" />
 	<app path="Export" file="PiratePig" main="piratepig.PiratePig" />
-	
+	<template path="templates/html5/template/index.html" rename="index.html" if="html5" />
 	<window width="800" height="600" if="desktop" />
-	<window width="0" height="0" if="html5" />
+	<window width="800" height="600" if="html5" />
 	<set name="ISF_ADS_LOAD_TIMEOUT" value="1" />
 	<set name="ISF_ADS_LOAD_TIMEOUT_ERROR" value="2" />
 	<set name="ISF_ADS_FIRST_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_ADS_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_VERBOSE_LOG" />
-	<set name="ISF_LAGGED_SDK" />
 	<set name="ISF_YOUTUBE_PLAYABLES_SDK" />
+	<set name="ISF_LAGGED_SDK" />
+
 	<source path="Source" />
 	<haxelib name="hxsignal" />
 	<haxelib name="openfl" />
