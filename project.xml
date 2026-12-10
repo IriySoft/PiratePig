@@ -11,14 +11,14 @@
 	<set name="ISF_ADS_FIRST_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_ADS_INTERSTITIAL_DENY_TIME" value="0" />
 	<set name="ISF_VERBOSE_LOG" />
-	<set name="ISF_YOUTUBE_PLAYABLES_SDK" />
-	<set name="ISF_LAGGED_SDK" />
 
 	<source path="Source" />
 	<haxelib name="hxsignal" />
 	<haxelib name="openfl" />
 	<haxelib name="actuate" />
-	<haxelib name="extension-ads" />
+	<source path="../extension-ads" />
+
+	<!--haxelib name="extension-ads" /-->
 	<assets path="Assets/fonts" rename="fonts" include="*.ttf" />
 	<assets path="Assets/images" rename="images" include="*" exclude="icon.svg" />
 	<icon path="Assets/images/icon.svg" />
