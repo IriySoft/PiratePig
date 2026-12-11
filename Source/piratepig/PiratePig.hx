@@ -381,8 +381,7 @@ private function refreshPauseState():Void {
 		ads = adModule;
 		#elseif ISF_FAKE_ADS
 		var adModule: FakeAds = new FakeAds()
-			.set_allow(true)
-			.setReward(true);
+			.set_allow(true);
 		interstitialId = adModule.AddInterstitial();
 		rewardedId = adModule.AddRewarded();
 		ads = adModule;
