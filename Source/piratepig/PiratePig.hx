@@ -29,6 +29,13 @@ class PiratePig extends Sprite {
 	//private var pauseSprite:Sprite;
 	//private var pauseLabel:TextField;
 	private var ads:AdsI;
+	#if ISF_YOUTUBE_SDK
+	var adModule: YouTubePlayablesSdk = null;
+	#elseif ISF_LAGGED_SDK
+	var adModule: LaggedSdk = null;
+	#elseif ISF_FAKE_ADS
+	var adModule: FakeAds = null;
+	#end
 	private var interstitialId:Int = -1;
 	private var rewardedId:Int = -1;
 	private var lastTime:Int = 0;
@@ -212,8 +219,12 @@ class PiratePig extends Sprite {
 		}
 	}
 
-public function notifyScoreChanged(score:Int):Void {
-	var intScore:Int = Std.int(score);
+var gameScore: Int = 0;
+public function notifyScoreChanged(score: Int):Void {
+	gameScore = score;
+	#if ISF_YOUTUBE_SDK
+	//adModule.SendScore(score);
+	#end
 	/*
 	if (Std.isOfType(ads, YouTubePlayablesSdk)) {
 		var ytSdk:YouTubePlayablesSdk = cast ads;
@@ -244,6 +255,14 @@ private function refreshPauseState():Void {
 
 		if (pauseWindowSprite != null) {
 			var showPauseBox:Bool = isManualPaused || isAdPlaying;
+
+			#if ISF_YOUTUBE_SDK
+			if (!pauseWindowSprite.visible && showPauseBox) {
+				adModule.SendScore(gameScore);
+				adModule.SaveCloudData('{"bestScore":' + gameScore + '}');
+			}
+			#end
+
 			pauseWindowSprite.visible = showPauseBox;
 			if (pauseWindowLabel != null) {
 				pauseWindowLabel.text = "ПАУЗА";
@@ -370,17 +389,17 @@ private function refreshPauseState():Void {
 	private function initAds():Void {
 
 		#if ISF_YOUTUBE_SDK
-		var adModule: YouTubePlayablesSdk = new YouTubePlayablesSdk();
+		adModule = new YouTubePlayablesSdk();
 		interstitialId = adModule.AddInterstitial();
 		rewardedId = adModule.AddRewarded();
 		ads = adModule;
 		#elseif ISF_LAGGED_SDK
-		var adModule: LaggedSdk = new LaggedSdk();
+		adModule = new LaggedSdk();
 		interstitialId = adModule.AddInterstitial();
 		rewardedId = adModule.AddRewarded();
 		ads = adModule;
 		#elseif ISF_FAKE_ADS
-		var adModule: FakeAds = new FakeAds()
+		adModule = new FakeAds()
 			.set_allow(true);
 		interstitialId = adModule.AddInterstitial();
 		rewardedId = adModule.AddRewarded();
@@ -415,5 +434,6 @@ private function refreshPauseState():Void {
 		#elseif ISF_FAKE_ADS
 		adModule.Init();
 		#end
+		ads.GameLoadingStart();		
 	}
 }
