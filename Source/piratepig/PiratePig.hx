@@ -7,9 +7,13 @@ import openfl.events.MouseEvent;
 import openfl.Assets;
 import openfl.Lib;
 import extension.ads.AdsI;
+#if ISF_YOUTUBE_SDK
 import extension.ads.YouTubePlayablesSdk;
+#elseif ISF_LAGGED_SDK
 import extension.ads.LaggedSdk;
+#elseif ISF_FAKE_ADS
 import extension.ads.FakeAds;
+#end
 import openfl.geom.Point;
 import openfl.geom.Rectangle;
 import openfl.text.TextField;
@@ -22,8 +26,8 @@ class PiratePig extends Sprite {
 	private var Background:Bitmap;
 	private var Footer:Bitmap;
 	private var Game:PiratePigGame;
-	private var pauseSprite:Sprite;
-	private var pauseLabel:TextField;
+	//private var pauseSprite:Sprite;
+	//private var pauseLabel:TextField;
 	private var ads:AdsI;
 	private var interstitialId:Int = -1;
 	private var rewardedId:Int = -1;
@@ -36,7 +40,7 @@ class PiratePig extends Sprite {
 	private var pauseWindowLabel:TextField;
 
 	private var isManualPaused:Bool = false;
-	private var isSystemPaused:Bool = false;
+	//private var isSystemPaused:Bool = false;
 	private var isAdPlaying:Bool = false;
 	private var isSystemAudioEnabled:Bool = true;
 
@@ -156,7 +160,7 @@ class PiratePig extends Sprite {
 			pauseWindowSprite.scaleX = uiScale;
 			pauseWindowSprite.scaleY = uiScale;
 			pauseWindowSprite.x = topLeft.x + (viewW - 260 * uiScale) * 0.5;
-			pauseWindowSprite.y = topLeft.y + (viewH - 170 * uiScale) * 0.5;
+			pauseWindowSprite.y = topLeft.y + 10;
 		}
 	}
 
@@ -184,14 +188,14 @@ class PiratePig extends Sprite {
 	}
 
 	private function onPauseButtonClick(e:MouseEvent):Void {
-		if (isManualPaused || isSystemPaused || isAdPlaying) return;
+		if (isManualPaused || isAdPlaying) return;
 		e.stopPropagation();
 		isManualPaused = true;
 		refreshPauseState();
 	}
 
 	private function onInterstitialButtonClick(e:MouseEvent):Void {
-		if (isManualPaused || isSystemPaused || isAdPlaying) return;
+		if (isManualPaused || isAdPlaying) return;
 		e.stopPropagation();
 		if (ads != null && ads.IsAdReady(interstitialId)) {
 			trace("Запуск Interstitial id = " + interstitialId);
@@ -200,7 +204,7 @@ class PiratePig extends Sprite {
 	}
 
 	private function onRewardedButtonClick(e:MouseEvent):Void {
-		if (isManualPaused || isSystemPaused || isAdPlaying) return;
+		if (isManualPaused || isAdPlaying) return;
 		e.stopPropagation();
 		if (ads != null && ads.IsAdReady(rewardedId)) {
 			trace("Запуск Rewarded id = " + rewardedId);
@@ -210,37 +214,39 @@ class PiratePig extends Sprite {
 
 public function notifyScoreChanged(score:Int):Void {
 	var intScore:Int = Std.int(score);
+	/*
 	if (Std.isOfType(ads, YouTubePlayablesSdk)) {
 		var ytSdk:YouTubePlayablesSdk = cast ads;
 		ytSdk.SendScore(intScore);
 		ytSdk.SaveCloudData('{"bestScore":' + intScore + '}');
-	}
+	}*/
 }
 
 private function onStageClick(e:MouseEvent):Void {
 		if (!isManualPaused) return;
 		e.stopImmediatePropagation();
-		if (isAdPlaying || isSystemPaused) return;
+		if (isAdPlaying) return;
 		isManualPaused = false;
 		refreshPauseState();
 	}
 
 private function refreshPauseState():Void {
-		var shouldPause:Bool = isAdPlaying || isSystemPaused || isManualPaused;
+		var shouldPause:Bool = isAdPlaying || isManualPaused;
 		buttonsVisible(!shouldPause);
 
+		/*
 		if (pauseSprite != null) {
 			pauseSprite.visible = isAdPlaying;
 			if (isAdPlaying && pauseSprite.parent == this) {
 				setChildIndex(pauseSprite, numChildren - 1);
 			}
-		}
+		}*/
 
 		if (pauseWindowSprite != null) {
-			var showPauseBox:Bool = (isManualPaused || isSystemPaused) && !isAdPlaying;
+			var showPauseBox:Bool = isManualPaused || isAdPlaying;
 			pauseWindowSprite.visible = showPauseBox;
 			if (pauseWindowLabel != null) {
-				pauseWindowLabel.text = isSystemPaused ? "ИГРА НА ПАУЗЕ" : "ПАУЗА";
+				pauseWindowLabel.text = "ПАУЗА";
 			}
 			if (showPauseBox && pauseWindowSprite.parent == this) {
 				setChildIndex(pauseWindowSprite, numChildren - 1);
@@ -254,10 +260,11 @@ private function refreshPauseState():Void {
 	}
 
 	private function refreshAudioState():Void {
-		var enabled:Bool = isSystemAudioEnabled && !isAdPlaying && !isManualPaused && !isSystemPaused;
+		var enabled:Bool = isSystemAudioEnabled && !isAdPlaying && !isManualPaused;
 		SoundMixer.soundTransform = new SoundTransform(enabled ? 1.0 : 0.0);
 	}
 
+	/*
 	private function createPauseSprite():Void {
 		pauseSprite = new Sprite();
 		pauseSprite.visible = false;
@@ -273,7 +280,7 @@ private function refreshPauseState():Void {
 		pauseLabel.width = 360;
 		pauseLabel.height = 70;
 		pauseSprite.addChild(pauseLabel);
-	}
+	} */
 
 	private function getScreenEdges():Rectangle {
 		var boardLocalX:Float = 0;
@@ -282,8 +289,8 @@ private function refreshPauseState():Void {
 		var boardLocalH:Float = 75 * 8;
 		var topLeft:Point = Game.localToGlobal(new Point(boardLocalX, boardLocalY));
 		var bottomRight:Point = Game.localToGlobal(new Point(boardLocalX + boardLocalW, boardLocalY + boardLocalH));
-		topLeft = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(topLeft) : topLeft;
-		bottomRight = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(bottomRight) : bottomRight;
+		//topLeft = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(topLeft) : topLeft;
+		//bottomRight = pauseSprite.parent != null ? pauseSprite.parent.globalToLocal(bottomRight) : bottomRight;
 		return new Rectangle(
 			topLeft.x,
 			topLeft.y,
@@ -291,6 +298,8 @@ private function refreshPauseState():Void {
 			bottomRight.y - topLeft.y
 		);
 	}
+
+	/*
 
 	private function drawPauseSprite(newWidth:Int, newHeight:Int):Void {
 		var g = pauseSprite.graphics;
@@ -311,7 +320,7 @@ private function refreshPauseState():Void {
 		g.endFill();
 		pauseLabel.x = board.x + (board.width - pauseLabel.width) / 2;
 		pauseLabel.y = board.y + (board.height - pauseLabel.height) / 2;
-	}
+	}*/
 
 	private function onEnterFrame(event:Event):Void {
 		var now = Lib.getTimer();
@@ -331,7 +340,7 @@ private function refreshPauseState():Void {
 		addChild (Background);
 		addChild (Footer);
 		addChild (Game);
-		addChild (pauseSprite);
+		//addChild (pauseSprite);
 	}
 
 	private function initialize ():Void {
@@ -339,14 +348,14 @@ private function refreshPauseState():Void {
 		Footer = new Bitmap (Assets.getBitmapData ("images/center_bottom.png"));
 		Game = new PiratePigGame();
 		Game.onScoreChanged = notifyScoreChanged;
-		createPauseSprite();
+		//createPauseSprite();
 	}
 
 	private function resize (newWidth:Int, newHeight:Int):Void {
 		Background.width = newWidth;
 		Background.height = newHeight;
 		Game.resize (newWidth, newHeight);
-		drawPauseSprite(newWidth, newHeight);
+		//drawPauseSprite(newWidth, newHeight);
 		layoutTestUi();
 		Footer.scaleX = Game.currentScale;
 		Footer.scaleY = Game.currentScale;
@@ -358,56 +367,30 @@ private function refreshPauseState():Void {
 		resize (stage.stageWidth, stage.stageHeight);
 	}
 
-private function detectPlatform():String {
-		#if html5
-		#if SDK_LAGGED
-		return "lagged";
-		#elseif SDK_YOUTUBE
-		return "youtube";
-		#elseif SDK_FAKE
-		return "fake";
-		#end
-		var hasLagged:Bool = js.Syntax.code("typeof window !== 'undefined' && typeof window.LaggedAPI !== 'undefined' && window.LaggedAPI !== null");
-		if (hasLagged) return "lagged";
-
-		var hasYt:Bool = js.Syntax.code("typeof window !== 'undefined' && typeof window.ytgame !== 'undefined' && window.ytgame !== null && window.ytgame.game !== null && typeof window.ytgame.game !== 'undefined'");
-		if (hasYt) return "youtube";
-		#end
-		return "fake";
-	}
-
 	private function initAds():Void {
-		var platform:String = detectPlatform();
-		trace("Detected platform: " + platform);
 
-		var yt:YouTubePlayablesSdk = null;
-		var lagged:LaggedSdk = null;
-		var fake:FakeAds = null;
-
-		if (platform == "youtube") {
-			yt = new YouTubePlayablesSdk();
-			ads = yt;
-			interstitialId = yt.AddInterstitial();
-			rewardedId = yt.AddRewarded();
-		} else if (platform == "lagged") {
-			lagged = new LaggedSdk();
-			ads = lagged;
-			interstitialId = lagged.AddInterstitial();
-			rewardedId = lagged.AddRewarded();
-		} else {
-			fake = new FakeAds();
-			fake.set_allow(true);
-			fake.set_reward(true);
-			ads = fake;
-			interstitialId = fake.AddInterstitial();
-			rewardedId = fake.AddRewarded();
-		}
-
-		ads.UpdateInterstitialDenyTime(0);
-
-		ads.set_on_inited(function(ok:Bool) {
-			trace("on_inited: " + ok);
-		});
+		#if ISF_YOUTUBE_SDK
+		var adModule: YouTubePlayablesSdk = new YouTubePlayablesSdk();
+		interstitialId = adModule.AddInterstitial();
+		rewardedId = adModule.AddRewarded();
+		ads = adModule;
+		#elseif ISF_LAGGED_SDK
+		var adModule: LaggedSdk = new LaggedSdk();
+		interstitialId = adModule.AddInterstitial();
+		rewardedId = adModule.AddRewarded();
+		ads = adModule;
+		#elseif ISF_FAKE_ADS
+		var adModule: FakeAds = new FakeAds()
+			.set_allow(true)
+			.setReward(true);
+		interstitialId = adModule.AddInterstitial();
+		rewardedId = adModule.AddRewarded();
+		ads = adModule;
+		#else
+		return;
+		#end
+	
+		ads.set_on_inited(function (ok:Bool) {trace("on_inited: " + ok);});
 		ads.set_on_show(function(id:Int, show:Bool) {
 			trace("on_show -> id: " + id + ", show: " + show);
 			if (show) {
@@ -417,39 +400,21 @@ private function detectPlatform():String {
 				isManualPaused = true;
 			}
 			refreshPauseState();
-
+			refreshAudioState();
 		});
 		ads.set_on_reward(function(id:Int) {
 			trace("on_reward -> id: " + id);
 		});
 		ads.set_on_error(function(id:Int, err:String) {
 			trace("on_error -> id: " + id + ", err: " + err);
-			isAdPlaying = false;
-			refreshPauseState();
-			refreshAudioState();
 		});
 
-		if (platform == "youtube" && yt != null) {
-			yt.onSystemPause.connect(function() {
-				isSystemPaused = true;
-				refreshPauseState();
-			});
-			yt.onSystemResume.connect(function() {
-				isSystemPaused = false;
-				refreshPauseState();
-			});
-			yt.onAudioEnabledChange.connect(function(enabled:Bool) {
-				isSystemAudioEnabled = enabled;
-				refreshAudioState();
-			});
-			yt.Init();
-			trace("youtube_inited");
-		} else if (platform == "lagged" && lagged != null) {
-			lagged.Init("lagdev_19", "ca-pub-1333919472996821");
-			trace("lagged_inited");
-		} else if (fake != null) {
-			fake.Init();
-			trace("fake_inited");
-		}
+		#if ISF_YOUTUBE_SDK
+		adModule.Init();
+		#elseif ISF_LAGGED_SDK
+		adModule.Init("lagdev_19", "ca-pub-1333919472996821");
+		#elseif ISF_FAKE_ADS
+		adModule.Init();
+		#end
 	}
 }
